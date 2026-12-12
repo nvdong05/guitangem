@@ -2577,6 +2577,7 @@
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "mini-polaroid";
+    btn.dataset.giftIdx = String(idx);
     btn.setAttribute("data-gift-id", String(gift.id));
     btn.setAttribute("aria-label", `Xem lại ${gift.tag}: ${gift.title}`);
     btn.style.setProperty("--tilt", tilts[idx % tilts.length]);
@@ -2590,7 +2591,11 @@
 
     btn.append(img, label);
     btn.addEventListener("click", () => openGiftModal(idx));
-    els.photoDock.appendChild(btn);
+    const nextSibling = Array.from(els.photoDock.children).find(
+      (child) => Number(child.dataset.giftIdx) > idx
+    );
+    if (nextSibling) els.photoDock.insertBefore(btn, nextSibling);
+    else els.photoDock.appendChild(btn);
   }
 
   function updateGiftNavButtons() {
@@ -2617,6 +2622,7 @@
     if (!state.openedGifts.has(gift.id)) {
       state.openedGifts.add(gift.id);
       state.openedOrder.push(idx);
+      state.openedOrder.sort((a, b) => a - b);
     }
     const entry = giftEntries[idx];
     if (entry) entry.openedMarker.visible = true;

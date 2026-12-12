@@ -116,7 +116,7 @@ window.NOEL_CONFIG = {
       image: "images/gift-8.jpg",
       caption: "Nàng thơ Nhung khiến anh thương thầm từ ánh nhìn đầu tiên ♥",
       message:
-        "Từ những ngày đầu mới quen khi hai đứa còn chưa là người yêu, tấm ảnh dịu dàng như nàng thơ này đã làm tim anh lỡ mất một nhịp. Không ngờ cô gái anh từng rung động thầm kín năm nào giờ lại trở thành người thương của riêng anh.",
+        "Từ những ngày đầu mới quen khi hai đứa còn chưa là người yêu, tấm ảnh dịu dàng như nàng thơ này đã làm tim anh lỡ mất một nhịp. Không ngờ cô gái anh từng rung động thầm kín ấy giờ lại trở thành người thương của riêng anh.",
       boxVariant: "frost-pearl"
     },
     {

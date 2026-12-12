@@ -766,35 +766,38 @@ body {
 /* ---------- Mobile Responsive (iPhone Safari) ---------- */
 @media (max-width: 600px) {
   .photo-dock {
-    left: 10px;
-    right: 10px;
+    left: 6px;
+    right: 6px;
     bottom: max(10px, env(safe-area-inset-bottom));
-    max-width: calc(100vw - 20px);
+    max-width: none;
     flex-wrap: nowrap;
-    overflow-x: auto;
-    justify-content: flex-start;
-    padding: 4px 2px;
-    gap: 6px;
-    scrollbar-width: none;
-  }
-
-  .photo-dock::-webkit-scrollbar {
-    display: none;
+    overflow: visible;
+    justify-content: center;
+    padding: 4px 0;
+    gap: 3px;
   }
 
   .mini-polaroid {
-    flex: 0 0 auto;
-    width: 46px;
-    padding: 3px 3px 8px;
+    flex: 0 1 calc((100% - 24px) / 9);
+    max-width: 44px;
+    min-width: 0;
+    width: auto;
+    padding: 2px 2px 5px;
+    border-radius: 4px;
+    transform: rotate(calc(var(--tilt, 0deg) * 0.4));
   }
 
   .mini-polaroid img {
-    height: 38px;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
     object-position: center 22%;
   }
 
   .mini-polaroid span {
-    font-size: 0.62rem;
+    margin-top: 2px;
+    font-size: 0.54rem;
+    white-space: nowrap;
   }
 
   .photo-stage {
