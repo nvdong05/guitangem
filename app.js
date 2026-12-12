@@ -18,7 +18,7 @@
   }
 
   const DEFAULT_CONFIG = {
-    passcode: "02032008",
+    passcode: "19092026",
     lockTitle: "Mùa Đông Của Riêng Hai Ta",
     lockSubtitle: "Nhập mật mã kỷ niệm gồm 8 chữ số để thắp sáng cây thông & bật nhạc",
     lockHint: "Gợi ý nhỏ: ngày đặc biệt của chúng mình ♥",
@@ -31,7 +31,7 @@
       "🧦 Chiếc tất nhỏ thì thầm: Hôm nay em xinh lắm, đừng quên mỉm cười thật tươi nhé!",
       "🧦 Tất len ấm áp: Chúc em một mùa đông luôn bình yên và được yêu thương thật nhiều ♥",
       "🧦 Tất đỏ gửi gắm: Có một người đang nhớ em rất nhiều ngay lúc này đó ✨",
-      "🧦 Bí mật nhỏ: Mở đủ 6 hộp quà dưới gốc cây để thắp sáng lá thư bí mật trên ngôi sao nha!"
+      "🧦 Bí mật nhỏ: Mở đủ 9 hộp quà dưới gốc cây để thắp sáng lá thư bí mật trên ngôi sao nha!"
     ],
     baubleNotes: [
       "✨ Quả châu may mắn: Chúc cô gái của anh luôn rạng rỡ như ánh sao đêm nay!",
@@ -103,30 +103,15 @@
     letterBadge: document.getElementById("letter-badge"),
     letterTitle: document.getElementById("letter-title"),
     letterParagraphs: document.getElementById("letter-paragraphs"),
-    letterSignature: document.getElementById("letter-signature"),
-    tuneWrap: document.getElementById("tune-wrap"),
-    btnTuneToggle: document.getElementById("btn-tune-toggle"),
-    tunePanel: document.getElementById("tune-panel"),
-    tuneTreeDensity: document.getElementById("tune-tree-density"),
-    valTreeDensity: document.getElementById("val-tree-density"),
-    tuneSpiralDensity: document.getElementById("tune-spiral-density"),
-    valSpiralDensity: document.getElementById("val-spiral-density"),
-    tuneStarBright: document.getElementById("tune-star-bright"),
-    valStarBright: document.getElementById("val-star-bright"),
-    tuneSpiralBright: document.getElementById("tune-spiral-bright"),
-    valSpiralBright: document.getElementById("val-spiral-bright"),
-    tuneTreeBright: document.getElementById("tune-tree-bright"),
-    valTreeBright: document.getElementById("val-tree-bright"),
-    btnTuneCopy: document.getElementById("btn-tune-copy"),
-    btnTuneReset: document.getElementById("btn-tune-reset")
+    letterSignature: document.getElementById("letter-signature")
   };
 
-  const DEFAULT_TUNE = {
-    treeDensity: 36000,
-    spiralDensity: 5500,
-    starBright: 0.75,
-    spiralBright: 1.2,
-    treeBright: 1.0
+  const LOCKED_VISUAL = {
+    treeDensity: 52000,
+    spiralDensity: 10750,
+    starBright: 0.1,
+    spiralBright: 1.8,
+    treeBright: 1.35
   };
 
   const state = {
@@ -152,8 +137,7 @@
     flybyProgress: 0,
     starRippleTime: -10,
     hovered: null,
-    lastHoverCheck: 0,
-    tune: { ...DEFAULT_TUNE }
+    lastHoverCheck: 0
   };
 
   function applyStaticText() {
@@ -166,94 +150,193 @@
   }
 
   /* ==========================================================================
-     1. POLYPHONIC WEB AUDIO CHRISTMAS MUSIC & AUTHENTIC BELL "TING" SFX
+     1. LUSH ROMANTIC CHRISTMAS ENSEMBLE (WEB AUDIO LOOKAHEAD) & BELL SFX
      ========================================================================== */
   class SoundEngine {
     constructor() {
       this.ctx = null;
       this.master = null;
+      this.musicBus = null;
       this.reverb = null;
       this.musicTimer = null;
       this.stepIndex = 0;
+      this.nextNoteTime = 0;
+      this.beatSec = 0.44;
       this.playing = false;
       this.customAudio = null;
       this.customFailed = false;
 
+      const N = {
+        F2: 87.31,
+        G2: 98.0,
+        A2: 110.0,
+        Bb2: 116.54,
+        C3: 130.81,
+        D3: 146.83,
+        E3: 164.81,
+        F3: 174.61,
+        G3: 196.0,
+        A3: 220.0,
+        Bb3: 233.08,
+        C4: 261.63,
+        D4: 293.66,
+        E4: 329.63,
+        F4: 349.23,
+        G4: 392.0,
+        A4: 440.0,
+        Bb4: 466.16,
+        C5: 523.25,
+        D5: 587.33,
+        E5: 659.25,
+        F5: 698.46,
+        G5: 783.99,
+        A5: 880.0,
+        Bb5: 932.33
+      };
+
+      const chF = [N.F3, N.C4, N.F4, N.A4];
+      const chC7 = [N.C3, N.G3, N.Bb3, N.E4];
+      const chBb = [N.Bb2, N.F3, N.Bb3, N.D4];
+      const chDm = [N.D3, N.A3, N.D4, N.F4];
+      const chGm = [N.G2, N.D3, N.G3, N.Bb3];
+      const chAm = [N.A2, N.E3, N.A3, N.C4];
+      const padF = [N.F3, N.A3, N.C4];
+      const padC = [N.C3, N.G3, N.E4];
+      const padBb = [N.Bb2, N.F3, N.D4];
+      const padDm = [N.D3, N.A3, N.F4];
+
+      // [melodyHz, harpChordOrNull, warmPadOrNull, beats, bellAccent]
       this.score = [
-        // We Wish You a Merry Christmas
-        [392.0, [196.0, 246.94, 293.66], 0.36],
-        [523.25, [261.63, 329.63, 392.0], 0.36],
-        [523.25, null, 0.18],
-        [587.33, null, 0.18],
-        [523.25, null, 0.18],
-        [493.88, null, 0.18],
-        [440.0, [220.0, 261.63, 329.63], 0.36],
-        [440.0, null, 0.36],
-        [440.0, null, 0.36],
-        [587.33, [293.66, 369.99, 440.0], 0.36],
-        [587.33, null, 0.18],
-        [659.25, null, 0.18],
-        [587.33, null, 0.18],
-        [523.25, null, 0.18],
-        [493.88, [196.0, 246.94, 293.66], 0.36],
-        [392.0, null, 0.36],
-        [392.0, null, 0.36],
-        [659.25, [261.63, 329.63, 392.0], 0.36],
-        [659.25, null, 0.18],
-        [698.46, null, 0.18],
-        [659.25, null, 0.18],
-        [587.33, null, 0.18],
-        [523.25, [220.0, 261.63, 329.63], 0.36],
-        [440.0, null, 0.36],
-        [392.0, null, 0.18],
-        [392.0, null, 0.18],
-        [440.0, [220.0, 293.66, 349.23], 0.36],
-        [587.33, null, 0.36],
-        [493.88, [196.0, 246.94, 392.0], 0.36],
-        [523.25, [261.63, 329.63, 392.0], 0.9],
+        // --- I. Silent Night (Lyrical F Major) ---
+        [N.C5, chF, padF, 1.5, 1],
+        [N.D5, null, null, 0.5, 0],
+        [N.C5, null, null, 1.0, 0],
+        [N.A4, chF, null, 3.0, 1],
+        [N.C5, chF, padF, 1.5, 1],
+        [N.D5, null, null, 0.5, 0],
+        [N.C5, null, null, 1.0, 0],
+        [N.A4, chF, null, 3.0, 0],
+        [N.G5, chC7, padC, 2.0, 1],
+        [N.G5, null, null, 1.0, 0],
+        [N.E5, chC7, null, 3.0, 0],
+        [N.F5, chF, padF, 2.0, 1],
+        [N.F5, null, null, 1.0, 0],
+        [N.C5, chF, null, 3.0, 0],
+        [N.D5, chBb, padBb, 2.0, 1],
+        [N.D5, null, null, 1.0, 0],
+        [N.F5, chBb, null, 1.5, 1],
+        [N.E5, null, null, 0.5, 0],
+        [N.D5, null, null, 1.0, 0],
+        [N.C5, chF, padF, 1.5, 1],
+        [N.D5, null, null, 0.5, 0],
+        [N.C5, null, null, 1.0, 0],
+        [N.A4, chDm, padDm, 3.0, 0],
+        [N.D5, chBb, padBb, 2.0, 1],
+        [N.D5, null, null, 1.0, 0],
+        [N.F5, chBb, null, 1.5, 1],
+        [N.E5, null, null, 0.5, 0],
+        [N.D5, null, null, 1.0, 0],
+        [N.C5, chF, padF, 1.5, 1],
+        [N.D5, null, null, 0.5, 0],
+        [N.C5, null, null, 1.0, 0],
+        [N.A4, chF, null, 3.0, 0],
+        [N.G5, chC7, padC, 2.0, 1],
+        [N.G5, null, null, 1.0, 0],
+        [N.Bb5, chC7, null, 1.5, 1],
+        [N.G5, null, null, 0.5, 0],
+        [N.E5, null, null, 1.0, 0],
+        [N.F5, chF, padF, 3.0, 1],
+        [N.A5, chDm, padDm, 3.0, 1],
+        [N.F5, chBb, padBb, 1.5, 1],
+        [N.C5, null, null, 0.5, 0],
+        [N.A4, null, null, 1.0, 0],
+        [N.C5, chC7, padC, 1.5, 1],
+        [N.Bb4, null, null, 0.5, 0],
+        [N.G4, null, null, 1.0, 0],
+        [N.F4, chF, padF, 5.0, 1],
 
-        // Silent Night
-        [392.0, [196.0, 246.94, 293.66], 0.56],
-        [440.0, null, 0.24],
-        [392.0, null, 0.38],
-        [329.63, [196.0, 261.63, 329.63], 0.92],
-        [392.0, [196.0, 246.94, 293.66], 0.56],
-        [440.0, null, 0.24],
-        [392.0, null, 0.38],
-        [329.63, [196.0, 261.63, 329.63], 0.92],
-        [587.33, [293.66, 349.23, 440.0], 0.62],
-        [587.33, null, 0.32],
-        [493.88, [196.0, 246.94, 293.66], 0.88],
-        [523.25, [261.63, 329.63, 392.0], 0.62],
-        [523.25, null, 0.32],
-        [392.0, [196.0, 246.94, 293.66], 0.88],
+        // --- II. The First Noel (Warm Waltz in F Major) ---
+        [N.A4, null, null, 0.5, 0],
+        [N.G4, null, null, 0.5, 0],
+        [N.F4, chF, padF, 1.5, 1],
+        [N.G4, null, null, 0.5, 0],
+        [N.A4, null, null, 0.5, 0],
+        [N.Bb4, null, null, 0.5, 0],
+        [N.C5, chAm, padC, 2.0, 1],
+        [N.D5, null, null, 0.5, 0],
+        [N.E5, null, null, 0.5, 0],
+        [N.F5, chBb, padBb, 1.0, 1],
+        [N.E5, null, null, 1.0, 0],
+        [N.D5, null, null, 1.0, 0],
+        [N.C5, chF, padF, 2.0, 1],
+        [N.D5, null, null, 0.5, 0],
+        [N.E5, null, null, 0.5, 0],
+        [N.F5, chDm, padDm, 1.0, 1],
+        [N.E5, null, null, 1.0, 0],
+        [N.D5, null, null, 1.0, 0],
+        [N.C5, chGm, padBb, 1.0, 1],
+        [N.D5, null, null, 1.0, 0],
+        [N.E5, null, null, 1.0, 0],
+        [N.F5, chF, padF, 1.0, 1],
+        [N.C5, null, null, 1.0, 0],
+        [N.Bb4, chC7, padC, 1.0, 0],
+        [N.A4, chF, padF, 2.0, 1],
+        [N.A4, null, null, 0.5, 0],
+        [N.G4, null, null, 0.5, 0],
+        [N.F4, chF, padF, 1.5, 1],
+        [N.G4, null, null, 0.5, 0],
+        [N.A4, null, null, 0.5, 0],
+        [N.Bb4, null, null, 0.5, 0],
+        [N.C5, chAm, padC, 2.0, 1],
+        [N.F5, null, null, 0.5, 0],
+        [N.E5, null, null, 0.5, 0],
+        [N.D5, chBb, padBb, 2.0, 1],
+        [N.D5, null, null, 1.0, 0],
+        [N.C5, chF, padF, 2.0, 1],
+        [N.F5, null, null, 0.5, 0],
+        [N.E5, null, null, 0.5, 0],
+        [N.D5, chGm, padBb, 1.0, 1],
+        [N.C5, null, null, 1.0, 0],
+        [N.Bb4, null, null, 1.0, 0],
+        [N.A4, chF, padF, 1.0, 1],
+        [N.Bb4, null, null, 1.0, 0],
+        [N.C5, chC7, padC, 1.0, 0],
+        [N.F5, chBb, padBb, 1.0, 1],
+        [N.C5, null, null, 1.0, 0],
+        [N.Bb4, chC7, null, 1.0, 0],
+        [N.A4, chF, padF, 4.0, 1],
 
-        // Jingle Bells Chorus
-        [493.88, [196.0, 246.94, 293.66], 0.28],
-        [493.88, null, 0.28],
-        [493.88, null, 0.52],
-        [493.88, [196.0, 246.94, 293.66], 0.28],
-        [493.88, null, 0.28],
-        [493.88, null, 0.52],
-        [493.88, [261.63, 329.63, 392.0], 0.28],
-        [587.33, null, 0.28],
-        [392.0, null, 0.4],
-        [440.0, null, 0.18],
-        [493.88, [196.0, 246.94, 392.0], 0.88],
-        [523.25, [261.63, 329.63, 392.0], 0.28],
-        [523.25, null, 0.28],
-        [523.25, null, 0.4],
-        [523.25, null, 0.18],
-        [523.25, [220.0, 261.63, 329.63], 0.28],
-        [493.88, null, 0.28],
-        [493.88, null, 0.28],
-        [493.88, null, 0.24],
-        [493.88, [293.66, 369.99, 440.0], 0.28],
-        [440.0, null, 0.28],
-        [440.0, null, 0.28],
-        [493.88, null, 0.28],
-        [440.0, [293.66, 369.99, 440.0], 0.52],
-        [587.33, [196.0, 246.94, 293.66], 0.72]
+        // --- III. We Wish You a Merry Christmas (Celesta Music-Box Waltz in F) ---
+        [N.C5, null, null, 1.0, 0],
+        [N.F5, chF, padF, 1.0, 1],
+        [N.F5, null, null, 0.5, 0],
+        [N.G5, null, null, 0.5, 0],
+        [N.F5, null, null, 0.5, 0],
+        [N.E5, null, null, 0.5, 0],
+        [N.D5, chBb, padBb, 1.0, 1],
+        [N.D5, null, null, 1.0, 0],
+        [N.D5, null, null, 1.0, 0],
+        [N.G5, chGm, padBb, 1.0, 1],
+        [N.G5, null, null, 0.5, 0],
+        [N.A5, null, null, 0.5, 0],
+        [N.G5, null, null, 0.5, 0],
+        [N.F5, null, null, 0.5, 0],
+        [N.E5, chC7, padC, 1.0, 1],
+        [N.C5, null, null, 1.0, 0],
+        [N.C5, null, null, 1.0, 0],
+        [N.A5, chF, padF, 1.0, 1],
+        [N.A5, null, null, 0.5, 0],
+        [N.Bb5, null, null, 0.5, 0],
+        [N.A5, null, null, 0.5, 0],
+        [N.G5, null, null, 0.5, 0],
+        [N.F5, chDm, padDm, 1.0, 1],
+        [N.D5, null, null, 1.0, 0],
+        [N.C5, null, null, 0.5, 0],
+        [N.C5, null, null, 0.5, 0],
+        [N.D5, chGm, padBb, 1.0, 1],
+        [N.G5, chC7, padC, 1.0, 0],
+        [N.E5, null, null, 1.0, 0],
+        [N.F5, chF, padF, 4.5, 1]
       ];
     }
 
@@ -262,23 +345,41 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return null;
         this.ctx = new AudioCtx();
+
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 18;
+        comp.ratio.value = 3.5;
+        comp.attack.value = 0.01;
+        comp.release.value = 0.25;
+        comp.connect(this.ctx.destination);
+
         this.master = this.ctx.createGain();
-        this.master.gain.value = 0.78;
-        this.master.connect(this.ctx.destination);
+        this.master.gain.value = 0.84;
+        this.master.connect(comp);
+
+        this.musicBus = this.ctx.createBiquadFilter();
+        this.musicBus.type = "lowpass";
+        this.musicBus.frequency.value = 4600;
+        this.musicBus.Q.value = 0.6;
+        this.musicBus.connect(this.master);
 
         const rate = this.ctx.sampleRate;
-        const len = Math.floor(rate * 1.9);
+        const len = Math.floor(rate * 2.6);
         const impulse = this.ctx.createBuffer(2, len, rate);
         for (let ch = 0; ch < 2; ch++) {
           const data = impulse.getChannelData(ch);
+          let lp = 0;
           for (let i = 0; i < len; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6) * 0.38;
+            const noise = Math.random() * 2 - 1;
+            lp = lp * 0.72 + noise * 0.28;
+            data[i] = lp * Math.pow(1 - i / len, 2.4) * 0.42;
           }
         }
         this.reverb = this.ctx.createConvolver();
         this.reverb.buffer = impulse;
         const revGain = this.ctx.createGain();
-        revGain.gain.value = 0.42;
+        revGain.gain.value = 0.44;
         this.reverb.connect(revGain);
         revGain.connect(this.master);
       }
@@ -309,8 +410,128 @@
       osc.stop(now + duration + 0.04);
     }
 
+    playFeltPiano(freq, time, dur, vol = 0.075) {
+      const ctx = this.ctx;
+      if (!ctx) return;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(2600, time);
+      filter.frequency.exponentialRampToValueAtTime(850, time + dur);
+      filter.Q.value = 0.5;
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, time);
+      env.gain.linearRampToValueAtTime(vol, time + 0.014);
+      env.gain.exponentialRampToValueAtTime(vol * 0.42, time + dur * 0.45);
+      env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+      [
+        ["triangle", 1.0, 0.72],
+        ["sine", 2.0, 0.22],
+        ["sine", 3.0, 0.05]
+      ].forEach(([type, mult, amp]) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq * mult, time);
+        g.gain.value = amp;
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(time);
+        osc.stop(time + dur + 0.05);
+      });
+
+      filter.connect(env);
+      env.connect(this.musicBus);
+      if (this.reverb) env.connect(this.reverb);
+    }
+
+    playCelesta(freq, time, dur, vol = 0.038) {
+      const ctx = this.ctx;
+      if (!ctx) return;
+      [
+        ["sine", 1.0, vol, dur],
+        ["sine", 1.0012, vol * 0.45, dur * 0.9],
+        ["sine", 2.0, vol * 0.34, dur * 0.45],
+        ["sine", 3.98, vol * 0.08, 0.08]
+      ].forEach(([type, mult, v, d]) => {
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq * mult, time);
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(v, time + 0.008);
+        env.gain.exponentialRampToValueAtTime(0.0001, time + d);
+        osc.connect(env);
+        env.connect(this.musicBus);
+        if (this.reverb) env.connect(this.reverb);
+        osc.start(time);
+        osc.stop(time + d + 0.04);
+      });
+    }
+
+    playHarpArp(freqs, time, stepGap = 0.065, dur = 1.45, vol = 0.028) {
+      const ctx = this.ctx;
+      if (!ctx || !freqs) return;
+      freqs.forEach((f, idx) => {
+        const t0 = time + idx * stepGap;
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = idx === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(f, t0);
+        const noteVol = idx === 0 ? vol * 1.15 : vol;
+        env.gain.setValueAtTime(0.0001, t0);
+        env.gain.linearRampToValueAtTime(noteVol, t0 + 0.015);
+        env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(env);
+        env.connect(this.musicBus);
+        if (this.reverb) env.connect(this.reverb);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.05);
+      });
+    }
+
+    playWarmPad(freqs, time, dur = 2.6, vol = 0.014) {
+      const ctx = this.ctx;
+      if (!ctx || !freqs) return;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 780;
+      filter.Q.value = 0.5;
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, time);
+      env.gain.linearRampToValueAtTime(vol, time + Math.min(0.55, dur * 0.35));
+      env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = idx % 2 === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(f * (idx === 1 ? 1.002 : 0.9985), time);
+        osc.connect(filter);
+        osc.start(time);
+        osc.stop(time + dur + 0.06);
+      });
+
+      filter.connect(env);
+      env.connect(this.musicBus);
+      if (this.reverb) env.connect(this.reverb);
+    }
+
     unlockAndStartMusic() {
-      this.ensureCtx();
+      const ctx = this.ensureCtx();
+      if (ctx) {
+        try {
+          const silentBuf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = silentBuf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch (err) {
+          // Ignore iOS silent-unlock fallback errors
+        }
+      }
+
       if (this.playing) return;
       this.playing = true;
 
@@ -321,36 +542,51 @@
           this.customAudio.volume = 0.6;
           this.customAudio.addEventListener("error", () => {
             this.customFailed = true;
-            if (this.playing) this.runSymphonyLoop();
+            if (this.playing) this.startScheduler();
           });
         }
         this.customAudio.play().catch(() => {
           this.customFailed = true;
-          if (this.playing) this.runSymphonyLoop();
+          if (this.playing) this.startScheduler();
         });
         return;
       }
 
-      this.runSymphonyLoop();
+      this.startScheduler();
     }
 
-    runSymphonyLoop() {
-      clearTimeout(this.musicTimer);
-      if (!this.playing) return;
-      const [mel, chord, dur] = this.score[this.stepIndex % this.score.length];
+    startScheduler() {
+      clearInterval(this.musicTimer);
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      this.nextNoteTime = ctx.currentTime + 0.08;
+      this.scheduleAhead();
+      this.musicTimer = setInterval(() => this.scheduleAhead(), 80);
+    }
 
-      this.tone(mel, { duration: Math.max(dur * 1.9, 0.75), volume: 0.075, type: "sine" });
-      this.tone(mel * 2, { duration: 0.36, volume: 0.018, type: "triangle" });
-
-      if (chord) {
-        chord.forEach((cFreq, idx) => {
-          this.tone(cFreq, { duration: 1.35, volume: 0.028, type: "triangle", delay: idx * 0.055 });
-          this.tone(cFreq * 0.5, { duration: 1.6, volume: 0.02, type: "sine", delay: 0.02 });
-        });
+    scheduleAhead() {
+      if (!this.playing || !this.ctx) return;
+      if (this.nextNoteTime < this.ctx.currentTime - 0.2) {
+        this.nextNoteTime = this.ctx.currentTime + 0.05;
       }
+      while (this.nextNoteTime < this.ctx.currentTime + 0.26) {
+        const [mel, harp, pad, beats, accent] = this.score[this.stepIndex % this.score.length];
+        const durSec = beats * this.beatSec;
 
-      this.stepIndex = (this.stepIndex + 1) % this.score.length;
-      this.musicTimer = setTimeout(() => this.runSymphonyLoop(), dur * 1000);
+        this.playFeltPiano(mel, this.nextNoteTime, Math.max(durSec * 1.45, 0.65), accent ? 0.082 : 0.068);
+        if (accent || beats >= 1.5) {
+          this.playCelesta(mel, this.nextNoteTime, Math.max(durSec * 1.15, 0.55), accent ? 0.036 : 0.022);
+        }
+        if (harp) {
+          this.playHarpArp(harp, this.nextNoteTime, 0.065, Math.max(durSec * 1.5, 1.5), 0.028);
+        }
+        if (pad) {
+          this.playWarmPad(pad, this.nextNoteTime, Math.max(durSec * 2.2, 2.4), 0.013);
+        }
+
+        this.nextNoteTime += durSec;
+        this.stepIndex = (this.stepIndex + 1) % this.score.length;
+      }
     }
 
     playKeypadTone(digit) {
@@ -583,6 +819,57 @@
           ctx.fill();
         }
       }
+    } else if (variant === "velvet-plum") {
+      const grad = ctx.createLinearGradient(0, 0, 256, 256);
+      grad.addColorStop(0, "#531848");
+      grad.addColorStop(1, "#380d32");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = "rgba(248, 214, 128, 0.36)";
+      for (let y = 16; y < 256; y += 32) {
+        for (let x = 16; x < 256; x += 32) {
+          ctx.beginPath();
+          ctx.moveTo(x, y - 4);
+          ctx.lineTo(x + 4, y);
+          ctx.lineTo(x, y + 4);
+          ctx.lineTo(x - 4, y);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    } else if (variant === "frost-pearl") {
+      const grad = ctx.createLinearGradient(0, 0, 256, 256);
+      grad.addColorStop(0, "#e8eff8");
+      grad.addColorStop(1, "#cfdcf0");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = "rgba(128, 168, 224, 0.42)";
+      ctx.lineWidth = 1.6;
+      for (let y = 24; y < 256; y += 48) {
+        for (let x = 24; x < 256; x += 48) {
+          for (let k = 0; k < 3; k++) {
+            const a = (Math.PI / 3) * k;
+            ctx.beginPath();
+            ctx.moveTo(x - Math.cos(a) * 9, y - Math.sin(a) * 9);
+            ctx.lineTo(x + Math.cos(a) * 9, y + Math.sin(a) * 9);
+            ctx.stroke();
+          }
+        }
+      }
+    } else if (variant === "amber-ribbon") {
+      const grad = ctx.createLinearGradient(0, 0, 256, 256);
+      grad.addColorStop(0, "#c97828");
+      grad.addColorStop(1, "#9c5214");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = "rgba(255, 240, 210, 0.28)";
+      ctx.lineWidth = 4;
+      for (let i = -256; i < 512; i += 32) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i + 256, 256);
+        ctx.stroke();
+      }
     } else {
       ctx.fillStyle = "#f2e5d5";
       ctx.fillRect(0, 0, 256, 256);
@@ -690,9 +977,9 @@
     uMorph: { value: state.morphValue },
     uRippleTime: { value: -10.0 },
     uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
-    uTreeBright: { value: state.tune.treeBright },
-    uRibbonBright: { value: state.tune.spiralBright },
-    uStarBright: { value: state.tune.starBright }
+    uTreeBright: { value: LOCKED_VISUAL.treeBright },
+    uRibbonBright: { value: LOCKED_VISUAL.spiralBright },
+    uStarBright: { value: LOCKED_VISUAL.starBright }
   };
 
   /* ==========================================================================
@@ -992,13 +1279,10 @@
   })();
 
   /* ==========================================================================
-     5. ULTRA-DENSE 36,000 PINE TREE + 3,200 FAIRY PINPOINTS + CLEAR GOLDEN WAVE RIBBON
+     5. 52,000 PINE TREE + 3,200 FAIRY PINPOINTS + 10,750 GOLDEN WAVE RIBBON
      ========================================================================== */
   const treeGroup = new THREE.Group();
   scene.add(treeGroup);
-
-  let pineGeo = null;
-  let ribbonGeo = null;
 
   function treeRadiusAtY(y) {
     const t = THREE.MathUtils.clamp((y - 0.72) / 7.0, 0, 1);
@@ -1015,9 +1299,9 @@
     treeGroup.add(trunk);
   })();
 
-  // A. Up to 60,000 Ultra-Dense Fractal Pine-Needle Particles (Live Adjustable Density & Brightness)
+  // A. 52,000 Ultra-Dense Fractal Pine-Needle Particles (Locked Tuned Settings)
   (() => {
-    const count = 60000;
+    const count = LOCKED_VISUAL.treeDensity;
     const targetPos = new Float32Array(count * 3);
     const chaosPos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
@@ -1073,13 +1357,12 @@
       col[i * 3 + 2] = c.b;
     }
 
-    pineGeo = new THREE.BufferGeometry();
-    pineGeo.setAttribute("position", new THREE.BufferAttribute(targetPos, 3));
-    pineGeo.setAttribute("aChaosPos", new THREE.BufferAttribute(chaosPos, 3));
-    pineGeo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
-    pineGeo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
-    pineGeo.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
-    pineGeo.setDrawRange(0, state.tune.treeDensity);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(targetPos, 3));
+    geo.setAttribute("aChaosPos", new THREE.BufferAttribute(chaosPos, 3));
+    geo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+    geo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+    geo.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
 
     const mat = new THREE.ShaderMaterial({
       uniforms: {
@@ -1142,7 +1425,7 @@
       blending: THREE.NormalBlending
     });
 
-    treeGroup.add(new THREE.Points(pineGeo, mat));
+    treeGroup.add(new THREE.Points(geo, mat));
   })();
 
   // B. 3,200 Delicate Twinkling Fairy-Light Pinpoints (Cozy & Non-Glaring)
@@ -1238,9 +1521,9 @@
     treeGroup.add(new THREE.Points(geo, mat));
   })();
 
-  // C. Crystal-Clear Undulating Golden Stardust Wave Ribbon (Up to 12,000 Particles)
+  // C. Crystal-Clear Undulating Golden Stardust Wave Ribbon (10,750 Particles)
   (() => {
-    const count = 12000;
+    const count = LOCKED_VISUAL.spiralDensity;
     const phase = new Float32Array(count);
     const offset = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
@@ -1262,12 +1545,11 @@
       col[i * 3 + 2] = c.b;
     }
 
-    ribbonGeo = new THREE.BufferGeometry();
-    ribbonGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    ribbonGeo.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
-    ribbonGeo.setAttribute("aOffset", new THREE.BufferAttribute(offset, 3));
-    ribbonGeo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
-    ribbonGeo.setDrawRange(0, state.tune.spiralDensity);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
+    geo.setAttribute("aOffset", new THREE.BufferAttribute(offset, 3));
+    geo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
 
     const mat = new THREE.ShaderMaterial({
       uniforms: {
@@ -1317,7 +1599,7 @@
       depthWrite: false,
       blending: THREE.AdditiveBlending
     });
-    treeGroup.add(new THREE.Points(ribbonGeo, mat));
+    treeGroup.add(new THREE.Points(geo, mat));
   })();
 
   /* ==========================================================================
@@ -1802,12 +2084,15 @@
 
   function buildDistinctGiftBoxes() {
     const placements = [
-      { angle: -0.98, radius: 2.15 },
-      { angle: -0.34, radius: 2.26 },
-      { angle: 0.34, radius: 2.26 },
-      { angle: 0.98, radius: 2.15 },
-      { angle: 2.2, radius: 2.05 },
-      { angle: -2.2, radius: 2.05 }
+      { angle: 0.0, radius: 2.38 },
+      { angle: -0.68, radius: 2.18 },
+      { angle: 0.68, radius: 2.18 },
+      { angle: -1.38, radius: 2.32 },
+      { angle: 1.38, radius: 2.32 },
+      { angle: -2.08, radius: 2.14 },
+      { angle: 2.08, radius: 2.14 },
+      { angle: -2.76, radius: 2.28 },
+      { angle: 2.76, radius: 2.28 }
     ];
 
     CONFIG.gifts.forEach((gift, idx) => {
@@ -1833,7 +2118,10 @@
         "gold-chest": 0xc21d42,
         "rosegold-hex": 0xfff5e4,
         "sapphire-star": 0xf7d67e,
-        "plaid-holly": 0xa81838
+        "plaid-holly": 0xa81838,
+        "velvet-plum": 0xf5d47a,
+        "frost-pearl": 0xc8254a,
+        "amber-ribbon": 0x166e4a
       };
       const ribbonMat = new THREE.MeshStandardMaterial({
         color: ribbonColors[variant] || 0xf7cf6d,
@@ -1923,6 +2211,51 @@
         lidGroup.add(lid, lr1, lr2);
         addSculptedBow(lidGroup, 0.065, ribbonMat, "classic");
         topY = h + 0.19;
+      } else if (variant === "velvet-plum") {
+        const r = 0.34, h = 0.56;
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 8), boxMat);
+        body.position.y = h / 2;
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.01, r + 0.01, 0.09, 8), ribbonMat);
+        band.position.y = h * 0.5;
+        root.add(body, band);
+
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.04, r + 0.04, 0.12, 8), boxMat);
+        lidGroup.position.y = h + 0.025;
+        lidGroup.add(lid);
+        addSculptedBow(lidGroup, 0.065, ribbonMat, "rosette");
+        topY = h + 0.19;
+      } else if (variant === "frost-pearl") {
+        const w = 0.58, h = 0.52, d = 0.58;
+        const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
+        body.position.y = h / 2;
+        const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.01, 0.1), ribbonMat);
+        const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, h + 0.01, d + 0.02), ribbonMat);
+        r1.position.y = r2.position.y = h / 2;
+        root.add(body, r1, r2);
+
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.12, d + 0.06), boxMat);
+        const lr1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.13, 0.1), ribbonMat);
+        const lr2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.13, d + 0.08), ribbonMat);
+        lidGroup.position.y = h + 0.025;
+        lidGroup.add(lid, lr1, lr2);
+        addSculptedBow(lidGroup, 0.065, ribbonMat, "classic");
+        topY = h + 0.19;
+      } else if (variant === "amber-ribbon") {
+        const w = 0.7, h = 0.44, d = 0.52;
+        const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
+        body.position.y = h / 2;
+        const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.01, 0.1), ribbonMat);
+        const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, h + 0.01, d + 0.02), ribbonMat);
+        r1.position.y = r2.position.y = h / 2;
+        root.add(body, r1, r2);
+
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.11, d + 0.06), boxMat);
+        const lr1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.12, 0.1), ribbonMat);
+        const lr2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, d + 0.08), ribbonMat);
+        lidGroup.position.y = h + 0.025;
+        lidGroup.add(lid, lr1, lr2);
+        addSculptedBow(lidGroup, 0.065, ribbonMat, "holly");
+        topY = h + 0.18;
       } else {
         const w = 0.68, h = 0.5, d = 0.58;
         const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
@@ -1966,7 +2299,7 @@
       root.add(openedMarker);
 
       const hit = new THREE.Mesh(
-        new THREE.BoxGeometry(0.95, 1.0, 0.95),
+        new THREE.BoxGeometry(0.92, 0.96, 0.92),
         new THREE.MeshBasicMaterial({ visible: false })
       );
       hit.position.y = 0.48;
@@ -2183,12 +2516,6 @@
 
     setTimeout(() => {
       els.lockScreen.classList.add("unlocked");
-      if (els.tuneWrap) {
-        els.tuneWrap.classList.remove("hidden");
-        const collapseOnMobile = window.innerWidth <= 720;
-        els.tunePanel.classList.toggle("collapsed", collapseOnMobile);
-        els.btnTuneToggle.setAttribute("aria-expanded", String(!collapseOnMobile));
-      }
     }, 260);
   }
 
@@ -2246,7 +2573,7 @@
     const existing = els.photoDock.querySelector(`[data-gift-id="${gift.id}"]`);
     if (existing) return;
 
-    const tilts = ["-4.5deg", "3.2deg", "-2.5deg", "4deg", "-3.5deg", "2.8deg"];
+    const tilts = ["-4.5deg", "3.2deg", "-2.5deg", "4deg", "-3.5deg", "2.8deg", "-4deg", "3deg", "-2.2deg"];
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "mini-polaroid";
@@ -2264,39 +2591,6 @@
     btn.append(img, label);
     btn.addEventListener("click", () => openGiftModal(idx));
     els.photoDock.appendChild(btn);
-  }
-
-  function formatDensity(val) {
-    return Number(val).toLocaleString("vi-VN");
-  }
-
-  function syncTuneUI() {
-    if (els.tuneTreeDensity) {
-      els.tuneTreeDensity.value = String(state.tune.treeDensity);
-      els.valTreeDensity.textContent = formatDensity(state.tune.treeDensity);
-    }
-    if (els.tuneSpiralDensity) {
-      els.tuneSpiralDensity.value = String(state.tune.spiralDensity);
-      els.valSpiralDensity.textContent = formatDensity(state.tune.spiralDensity);
-    }
-    if (els.tuneStarBright) {
-      els.tuneStarBright.value = state.tune.starBright.toFixed(2);
-      els.valStarBright.textContent = state.tune.starBright.toFixed(2);
-    }
-    if (els.tuneSpiralBright) {
-      els.tuneSpiralBright.value = state.tune.spiralBright.toFixed(2);
-      els.valSpiralBright.textContent = state.tune.spiralBright.toFixed(2);
-    }
-    if (els.tuneTreeBright) {
-      els.tuneTreeBright.value = state.tune.treeBright.toFixed(2);
-      els.valTreeBright.textContent = state.tune.treeBright.toFixed(2);
-    }
-
-    if (pineGeo) pineGeo.setDrawRange(0, state.tune.treeDensity);
-    if (ribbonGeo) ribbonGeo.setDrawRange(0, state.tune.spiralDensity);
-    shaderUniforms.uTreeBright.value = state.tune.treeBright;
-    shaderUniforms.uRibbonBright.value = state.tune.spiralBright;
-    shaderUniforms.uStarBright.value = state.tune.starBright;
   }
 
   function updateGiftNavButtons() {
@@ -2522,69 +2816,6 @@
     els.btnPrevGift.addEventListener("click", () => navigateOpenedGift(-1));
     els.btnNextGift.addEventListener("click", () => navigateOpenedGift(1));
 
-    if (els.btnTuneToggle) {
-      els.btnTuneToggle.addEventListener("click", () => {
-        const collapsed = els.tunePanel.classList.toggle("collapsed");
-        els.btnTuneToggle.setAttribute("aria-expanded", String(!collapsed));
-      });
-    }
-    if (els.tuneTreeDensity) {
-      els.tuneTreeDensity.addEventListener("input", (e) => {
-        state.tune.treeDensity = Number(e.target.value);
-        syncTuneUI();
-      });
-    }
-    if (els.tuneSpiralDensity) {
-      els.tuneSpiralDensity.addEventListener("input", (e) => {
-        state.tune.spiralDensity = Number(e.target.value);
-        syncTuneUI();
-      });
-    }
-    if (els.tuneStarBright) {
-      els.tuneStarBright.addEventListener("input", (e) => {
-        state.tune.starBright = Number(e.target.value);
-        syncTuneUI();
-      });
-    }
-    if (els.tuneSpiralBright) {
-      els.tuneSpiralBright.addEventListener("input", (e) => {
-        state.tune.spiralBright = Number(e.target.value);
-        syncTuneUI();
-      });
-    }
-    if (els.tuneTreeBright) {
-      els.tuneTreeBright.addEventListener("input", (e) => {
-        state.tune.treeBright = Number(e.target.value);
-        syncTuneUI();
-      });
-    }
-    if (els.btnTuneReset) {
-      els.btnTuneReset.addEventListener("click", () => {
-        Object.assign(state.tune, DEFAULT_TUNE);
-        syncTuneUI();
-        showToast("↺ Đã đưa 5 thông số về mặc định", 2400);
-      });
-    }
-    if (els.btnTuneCopy) {
-      els.btnTuneCopy.addEventListener("click", () => {
-        const summary = [
-          `Mật độ cây thông: ${state.tune.treeDensity}`,
-          `Mật độ dải xoắn vàng: ${state.tune.spiralDensity}`,
-          `Độ sáng ngôi sao: ${state.tune.starBright.toFixed(2)}`,
-          `Độ sáng dải xoắn: ${state.tune.spiralBright.toFixed(2)}`,
-          `Độ sáng cây thông: ${state.tune.treeBright.toFixed(2)}`
-        ].join(" | ");
-        const doneCopy = () => showToast("📋 Đã copy thông số! Dán lại vào chat để chốt nhé ♥", 3600);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(summary).then(doneCopy).catch(() => {
-            showToast(summary, 5200);
-          });
-        } else {
-          showToast(summary, 5200);
-        }
-      });
-    }
-
     els.btnHeart.addEventListener("click", () => {
       const gift = CONFIG.gifts[state.activeGiftIndex];
       if (!gift) return;
@@ -2664,7 +2895,7 @@
         if (lg === 0) {
           posAttr.setXYZ(i, bx, by, bz);
         } else {
-          const swing = Math.sin(t * 10.5 + lg * 1.1) * 0.12;
+          const swing = Math.sin(t * 8.5 + lg * 1.1) * 0.12;
           posAttr.setXYZ(i, bx, by + Math.abs(swing) * 0.25, bz + swing);
         }
       }
@@ -2692,7 +2923,7 @@
     treeGroup.rotation.x = Math.cos(t * 0.6) * 0.005;
 
     if (state.dollyActive) {
-      state.dollyProgress = Math.min(1, state.dollyProgress + dt * 0.55);
+      state.dollyProgress = Math.min(1, state.dollyProgress + dt / 3.4);
       const ease = 1 - Math.pow(1 - state.dollyProgress, 3);
       const targetZ = camera.aspect < 0.72 ? 17.4 : 16.3;
       const targetY = camera.aspect < 0.72 ? 5.15 : 5.05;
@@ -2702,7 +2933,7 @@
     }
 
     if (state.morphActive) {
-      state.morphProgress = Math.min(1, state.morphProgress + dt / 4.2);
+      state.morphProgress = Math.min(1, state.morphProgress + dt / 6.2);
       const eased = 1 - Math.pow(1 - state.morphProgress, 3);
       state.morphValue = 0.24 + eased * 0.76;
       shaderUniforms.uMorph.value = state.morphValue;
@@ -2714,7 +2945,7 @@
     }
 
     if (state.introActive) {
-      state.introProgress = Math.min(1, state.introProgress + dt / 4.5);
+      state.introProgress = Math.min(1, state.introProgress + dt / 6.8);
       updateStarlightReindeerFlight(introCurve, state.introProgress, t, true);
       if (state.introProgress >= 1) {
         state.introActive = false;
@@ -2723,7 +2954,7 @@
       }
     } else if (state.unlocked) {
       if (state.flybyActive) {
-        state.flybyProgress = Math.min(1, state.flybyProgress + dt / 6.5);
+        state.flybyProgress = Math.min(1, state.flybyProgress + dt / 8.0);
         updateStarlightReindeerFlight(scenicFlybyCurve, state.flybyProgress, t, true);
         if (state.flybyProgress >= 1) {
           state.flybyActive = false;
@@ -2742,7 +2973,7 @@
 
     // Star Topper Hover Glow & Rotation
     const starHover = state.hovered && state.hovered.type === "star" ? 1 : 0;
-    const starScale = state.tune.starBright / 0.75;
+    const starScale = LOCKED_VISUAL.starBright / 0.75;
     starCoreGroup.rotation.y = t * 0.6;
     if (starMat) {
       const targetStarEm = ((state.letterUnlocked ? 0.65 : 0.48) + starHover * 0.62 + Math.sin(t * 2.5) * 0.08) * starScale;
@@ -2889,7 +3120,6 @@
   }
 
   applyStaticText();
-  syncTuneUI();
   bindEvents();
   resizeAll();
   requestAnimationFrame(animate);
