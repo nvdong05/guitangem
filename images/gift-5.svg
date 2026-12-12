@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="sky5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#080d24"/>
+      <stop offset="65%" stop-color="#16214a"/>
+      <stop offset="100%" stop-color="#272c5e"/>
+    </linearGradient>
+    <radialGradient id="wheelGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffcf70" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#ffcf70" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky5)"/>
+  <circle cx="400" cy="255" r="225" fill="url(#wheelGlow)"/>
+  <!-- Ferris wheel -->
+  <g stroke="#ffd685" fill="none">
+    <circle cx="400" cy="255" r="150" stroke-width="5" opacity="0.9"/>
+    <circle cx="400" cy="255" r="118" stroke-width="2" opacity="0.55"/>
+    <line x1="400" y1="255" x2="315" y2="480" stroke="#7884b0" stroke-width="7"/>
+    <line x1="400" y1="255" x2="485" y2="480" stroke="#7884b0" stroke-width="7"/>
+    <line x1="400" y1="105" x2="400" y2="405" stroke-width="1.5" opacity="0.45"/>
+    <line x1="250" y1="255" x2="550" y2="255" stroke-width="1.5" opacity="0.45"/>
+    <line x1="294" y1="149" x2="506" y2="361" stroke-width="1.5" opacity="0.45"/>
+    <line x1="506" y1="149" x2="294" y2="361" stroke-width="1.5" opacity="0.45"/>
+  </g>
+  <!-- Glowing gondolas -->
+  <g fill="#ff7aa2">
+    <circle cx="400" cy="105" r="9"/><circle cx="506" cy="149" r="9"/><circle cx="550" cy="255" r="9"/>
+    <circle cx="506" cy="361" r="9"/><circle cx="400" cy="405" r="9"/><circle cx="294" cy="361" r="9"/>
+    <circle cx="250" cy="255" r="9"/><circle cx="294" cy="149" r="9"/>
+  </g>
+  <circle cx="400" cy="255" r="14" fill="#fff2b2"/>
+  <!-- Snowy ground & warm lanterns -->
+  <path d="M0 475 Q400 445 800 475 L800 600 L0 600 Z" fill="#172347"/>
+  <g fill="#ffd27d">
+    <circle cx="150" cy="435" r="10"/><circle cx="230" cy="450" r="8"/>
+    <circle cx="570" cy="450" r="8"/><circle cx="650" cy="435" r="10"/>
+  </g>
+</svg>

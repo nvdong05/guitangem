@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#030510">
+  <title>Đêm Đông Ánh Sao 3D — Gửi Người Thương</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sân khấu 3D WebGL toàn màn hình -->
+  <div id="canvas-wrap">
+    <canvas id="scene-canvas" aria-label="Cây thông Noel 3D xoay 360 độ"></canvas>
+  </div>
+
+  <!-- Lớp hiệu ứng hạt 2D cho trái tim bay trên giao diện thiệp -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Tiêu đề nổi thanh thoát phía trên bầu trời sao -->
+  <header class="top-overlay">
+    <h1 id="headline" class="headline">Merry Christmas</h1>
+    <p id="recipient" class="recipient">Gửi người thương của anh</p>
+    <p id="gesture-hint" class="gesture-hint">Vuốt xoay 360° • Chạm 6 hộp quà &amp; ngôi sao đỉnh cây ✨</p>
+    <button id="secret-trigger" class="secret-trigger hidden" type="button">
+      <span aria-hidden="true">✦</span>
+      <span>Ngôi sao đã sáng — Chạm để mở thư bí mật</span>
+      <span aria-hidden="true">✦</span>
+    </button>
+  </header>
+
+  <!-- Góc trưng bày ảnh kỷ niệm Polaroid thu nhỏ sau khi mở từng hộp quà -->
+  <aside id="photo-dock" class="photo-dock" aria-label="Kỷ niệm đã mở"></aside>
+
+  <!-- Lời nhắn nổi khi chạm tất vớ / gợi ý ngôi sao -->
+  <div id="whisper-toast" class="whisper-toast" role="status" aria-live="polite"></div>
+
+  <!-- Màn hình khóa mật mã 02032008 -->
+  <section id="lock-screen" class="lock-screen" aria-label="Màn hình mở khóa mật mã">
+    <div class="lock-card">
+      <div class="lock-crest" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="52" height="52">
+          <defs>
+            <linearGradient id="crestGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff4c4"/>
+              <stop offset="50%" stop-color="#ffd06b"/>
+              <stop offset="100%" stop-color="#c48320"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="29" fill="rgba(255,212,120,0.08)" stroke="url(#crestGold)" stroke-width="1.3"/>
+          <path d="M22 28 v-5 a10 10 0 0 1 20 0 v5" fill="none" stroke="url(#crestGold)" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="18" y="28" width="28" height="21" rx="6" fill="rgba(255,214,130,0.16)" stroke="url(#crestGold)" stroke-width="1.6"/>
+          <path d="M32 34 C29 31, 25 34, 27 38 L32 43 L37 38 C39 34, 35 31, 32 34 Z" fill="#ff82a9"/>
+        </svg>
+      </div>
+
+      <h2 id="lock-title" class="lock-title">Mùa Đông Của Riêng Hai Ta</h2>
+      <p id="lock-subtitle" class="lock-subtitle">Nhập mật mã kỷ niệm 8 chữ số để thắp sáng cây thông &amp; bật nhạc</p>
+
+      <div id="code-dots" class="code-dots" aria-live="polite" aria-label="Ô nhập mật mã 8 chữ số">
+        <span class="dot" data-idx="0"></span>
+        <span class="dot" data-idx="1"></span>
+        <span class="dot-sep">/</span>
+        <span class="dot" data-idx="2"></span>
+        <span class="dot" data-idx="3"></span>
+        <span class="dot-sep">/</span>
+        <span class="dot" data-idx="4"></span>
+        <span class="dot" data-idx="5"></span>
+        <span class="dot" data-idx="6"></span>
+        <span class="dot" data-idx="7"></span>
+      </div>
+
+      <p id="lock-feedback" class="lock-feedback">Gợi ý nhỏ: ngày đặc biệt của chúng mình ♥</p>
+
+      <div id="keypad" class="keypad" role="group" aria-label="Bàn phím nhập mật mã">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn key-fn" data-key="clear" aria-label="Xóa hết">C</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn key-fn" data-key="back" aria-label="Xóa một số">⌫</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Thiệp kỷ niệm sang trọng viền vàng hoa văn -->
+  <div id="gift-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="gift-title" hidden>
+    <div class="modal-backdrop" data-close="gift"></div>
+    <article class="modal-card keepsake-card">
+      <!-- 4 Góc hoa văn chỉ vàng -->
+      <svg class="filigree corner-tl" viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M4 54 C4 22, 22 4, 54 4 M12 42 C12 22, 22 12, 42 12 M6 6 L16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="18" cy="18" r="2.2" fill="currentColor"/>
+      </svg>
+      <svg class="filigree corner-tr" viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M4 54 C4 22, 22 4, 54 4 M12 42 C12 22, 22 12, 42 12 M6 6 L16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="18" cy="18" r="2.2" fill="currentColor"/>
+      </svg>
+      <svg class="filigree corner-bl" viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M4 54 C4 22, 22 4, 54 4 M12 42 C12 22, 22 12, 42 12 M6 6 L16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="18" cy="18" r="2.2" fill="currentColor"/>
+      </svg>
+      <svg class="filigree corner-br" viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M4 54 C4 22, 22 4, 54 4 M12 42 C12 22, 22 12, 42 12 M6 6 L16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="18" cy="18" r="2.2" fill="currentColor"/>
+      </svg>
+
+      <header class="card-top">
+        <div class="card-meta">
+          <span id="gift-tag" class="gift-tag">Món quà #1</span>
+          <span id="gift-date" class="gift-date">Kỷ niệm</span>
+        </div>
+        <button class="modal-close" type="button" data-close="gift" aria-label="Đóng thiệp">×</button>
+      </header>
+
+      <figure class="luxury-photo-frame">
+        <span class="corner-mount cm-tl" aria-hidden="true"></span>
+        <span class="corner-mount cm-tr" aria-hidden="true"></span>
+        <span class="corner-mount cm-bl" aria-hidden="true"></span>
+        <span class="corner-mount cm-br" aria-hidden="true"></span>
+        <div class="photo-stage">
+          <img id="gift-photo-backdrop" class="photo-backdrop" src="" alt="" aria-hidden="true">
+          <img id="gift-photo-main" class="photo-main" src="" alt="Ảnh kỷ niệm Giáng Sinh">
+        </div>
+        <figcaption id="gift-caption" class="photo-caption"></figcaption>
+      </figure>
+
+      <div class="gold-divider" aria-hidden="true">
+        <span></span><i>✦ ♥ ✦</i><span></span>
+      </div>
+
+      <div class="gift-body">
+        <h2 id="gift-title" class="gift-title"></h2>
+        <p id="gift-message" class="gift-message"></p>
+      </div>
+
+      <footer class="modal-actions">
+        <button id="btn-prev-gift" class="nav-btn" type="button" aria-label="Hộp quà trước">← Quà trước</button>
+        <button id="btn-heart" class="wax-heart-btn" type="button" aria-label="Thả tim">
+          <span class="wax-seal-icon" aria-hidden="true">♥</span>
+          <span>Thả tim</span>
+          <span id="heart-count" class="heart-count">0</span>
+        </button>
+        <button id="btn-next-gift" class="nav-btn" type="button" aria-label="Hộp quà tiếp theo">Quà tiếp →</button>
+      </footer>
+    </article>
+  </div>
+
+  <!-- Lá thư bí mật hoàng gia với dấu sáp đỏ -->
+  <div id="letter-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="letter-title" hidden>
+    <div class="modal-backdrop" data-close="letter"></div>
+    <article class="modal-card royal-letter-card">
+      <button class="modal-close letter-close" type="button" data-close="letter" aria-label="Đóng lá thư">×</button>
+
+      <div class="wax-crest" aria-hidden="true">
+        <span>♥</span>
+      </div>
+
+      <p id="letter-badge" class="letter-badge"></p>
+      <h2 id="letter-title" class="letter-title"></h2>
+      <div class="gold-divider" aria-hidden="true">
+        <span></span><i>❄ ✦ ❄</i><span></span>
+      </div>
+      <div id="letter-paragraphs" class="letter-paragraphs"></div>
+      <p id="letter-signature" class="letter-signature"></p>
+
+      <div class="letter-footer">
+        <button id="btn-fireworks" class="firework-btn" type="button">✨ Thả pháo hoa sao</button>
+      </div>
+    </article>
+  </div>
+
+  <script src="vendor/three-kit.min.js"></script>
+  <script src="memories.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

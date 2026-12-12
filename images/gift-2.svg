@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b0e18"/>
+      <stop offset="55%" stop-color="#2c1722"/>
+      <stop offset="100%" stop-color="#140b14"/>
+    </linearGradient>
+    <radialGradient id="cocoaWarm" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#ffcf78" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffcf78" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mugRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e3536d"/>
+      <stop offset="100%" stop-color="#8c1d35"/>
+    </linearGradient>
+    <linearGradient id="mugCream" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5e9d7"/>
+      <stop offset="100%" stop-color="#c4ab8e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg2)"/>
+  <!-- Fairy lights across top -->
+  <path d="M0 70 Q200 130 400 85 T800 95" fill="none" stroke="#4a3135" stroke-width="3"/>
+  <g>
+    <circle cx="110" cy="96" r="28" fill="#ffd27d" opacity="0.22"/><circle cx="110" cy="96" r="7" fill="#fff4c4"/>
+    <circle cx="240" cy="108" r="28" fill="#ff94b2" opacity="0.22"/><circle cx="240" cy="108" r="7" fill="#ffd6e5"/>
+    <circle cx="385" cy="86" r="30" fill="#ffd27d" opacity="0.25"/><circle cx="385" cy="86" r="7" fill="#fff4c4"/>
+    <circle cx="535" cy="102" r="28" fill="#ffd27d" opacity="0.22"/><circle cx="535" cy="102" r="7" fill="#fff4c4"/>
+    <circle cx="680" cy="98" r="28" fill="#ff94b2" opacity="0.22"/><circle cx="680" cy="98" r="7" fill="#ffd6e5"/>
+  </g>
+  <circle cx="400" cy="360" r="250" fill="url(#cocoaWarm)"/>
+  <!-- Wooden table -->
+  <rect x="0" y="450" width="800" height="150" fill="#211216"/>
+  <line x1="0" y1="450" x2="800" y2="450" stroke="#5e3a3e" stroke-width="3"/>
+  <!-- Left mug -->
+  <path d="M235 340 C190 340 190 420 235 420" fill="none" stroke="#a62c44" stroke-width="14" stroke-linecap="round"/>
+  <rect x="235" y="310" width="130" height="145" rx="22" fill="url(#mugRed)"/>
+  <ellipse cx="300" cy="312" rx="64" ry="18" fill="#4f291d"/>
+  <path d="M300 321 C286 307 272 315 280 326 L300 338 L320 326 C328 315 314 307 300 321 Z" fill="#fff3e0"/>
+  <!-- Right mug -->
+  <path d="M565 345 C610 345 610 425 565 425" fill="none" stroke="#d4bda3" stroke-width="14" stroke-linecap="round"/>
+  <rect x="435" y="315" width="130" height="140" rx="22" fill="url(#mugCream)"/>
+  <ellipse cx="500" cy="317" rx="64" ry="18" fill="#4f291d"/>
+  <path d="M500 326 C486 312 472 320 480 331 L500 343 L520 331 C528 320 514 312 500 326 Z" fill="#fff3e0"/>
+  <!-- Soft steam -->
+  <g fill="none" stroke="#ffe9d6" stroke-width="4" stroke-linecap="round" opacity="0.45">
+    <path d="M285 280 Q270 245 295 215 T288 165"/>
+    <path d="M320 275 Q335 245 312 215"/>
+    <path d="M485 285 Q470 250 495 220 T488 170"/>
+    <path d="M520 280 Q535 250 512 220"/>
+  </g>
+</svg>
