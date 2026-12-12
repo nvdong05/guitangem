@@ -99,11 +99,28 @@ window.NOEL_CONFIG = {
     }
   ],
 
-  // Lời nhắn ngọt ngào khi chạm vào những chiếc tất trên cây thông 3D
+  // 4 Lời chúc nhỏ khi bấm vào 4 chiếc tất vớ trên cây thông 3D
   stockingNotes: [
     "🧦 Chiếc tất nhỏ thì thầm: Hôm nay em xinh lắm, đừng quên mỉm cười thật tươi nhé!",
-    "🧦 Tất len gửi gắm: Có một người đang nhớ em rất nhiều ngay lúc này đó ♥",
-    "🧦 Bí mật nhỏ: Xoay 360° quanh cây thông để tìm đủ 6 hộp quà và thắp sáng ngôi sao đỉnh cây nha ✨"
+    "🧦 Tất len ấm áp: Chúc em một mùa đông luôn bình yên và được yêu thương thật nhiều ♥",
+    "🧦 Tất đỏ gửi gắm: Có một người đang nhớ em rất nhiều ngay lúc này đó ✨",
+    "🧦 Bí mật nhỏ: Mở đủ 6 hộp quà dưới gốc cây để thắp sáng lá thư bí mật trên ngôi sao nha!"
+  ],
+
+  // Lời chúc nhỏ khi bấm vào những quả châu đỏ, hồng, vàng, xanh trên cây thông 3D
+  baubleNotes: [
+    "✨ Quả châu may mắn: Chúc cô gái của anh luôn rạng rỡ như ánh sao đêm nay!",
+    "💖 Lời chúc nhỏ: Mong mọi điều dịu dàng nhất đều tìm đến bên em mùa Giáng Sinh này.",
+    "❄️ Mùa đông chẳng còn lạnh khi có em mỉm cười cạnh bên ♥",
+    "🌟 Chúc em luôn khỏe mạnh, ăn ngon ngủ yên và ít phải muộn phiền nhé!",
+    "🎀 Cảm ơn em vì đã luôn là điều tuyệt vời nhất trong năm của anh.",
+    "✨ Giáng Sinh an lành! Chỉ cần em vui là anh cũng thấy ấm áp cả mùa đông.",
+    "💌 Mỗi ngày bên em đều giống như một món quà Noel sớm vậy đó ♥",
+    "🧣 Trời trở gió rồi, ra đường nhớ mặc thật ấm nhé người anh thương!",
+    "🔔 Tiếng chuông ngân lên như lời chúc hai đứa mãi nắm tay thật chặt.",
+    "🌷 Mong nụ cười xinh đẹp này sẽ luôn nở trên môi em mỗi ngày!",
+    "⭐ Em chính là ngôi sao sáng nhất trong bầu trời của riêng anh.",
+    "🎁 Điều ước đêm Noel: Năm nay, năm sau và thật nhiều năm nữa vẫn có nhau ♥"
   ],
 
   // Lá thư bí mật mở khóa sau khi mở đủ cả 6 hộp quà
