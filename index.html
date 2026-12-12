@@ -36,6 +36,39 @@
   <!-- Góc trưng bày ảnh kỷ niệm Polaroid thu nhỏ sau khi mở từng hộp quà -->
   <aside id="photo-dock" class="photo-dock" aria-label="Kỷ niệm đã mở"></aside>
 
+  <!-- Bảng tinh chỉnh 5 thông số trực tiếp -->
+  <aside id="tune-wrap" class="tune-wrap hidden" aria-label="Bảng tinh chỉnh ánh sáng và mật độ">
+    <button id="btn-tune-toggle" class="tune-toggle" type="button" aria-expanded="true">
+      🎛️ Tinh chỉnh
+    </button>
+    <div id="tune-panel" class="tune-panel">
+      <div class="tune-row">
+        <label for="tune-tree-density">Mật độ cây thông <output id="val-tree-density">36.000</output></label>
+        <input id="tune-tree-density" type="range" min="10000" max="60000" step="1000" value="36000">
+      </div>
+      <div class="tune-row">
+        <label for="tune-spiral-density">Mật độ dải xoắn vàng <output id="val-spiral-density">5.500</output></label>
+        <input id="tune-spiral-density" type="range" min="1000" max="12000" step="250" value="5500">
+      </div>
+      <div class="tune-row">
+        <label for="tune-star-bright">Độ sáng ngôi sao <output id="val-star-bright">0.75</output></label>
+        <input id="tune-star-bright" type="range" min="0.10" max="2.00" step="0.05" value="0.75">
+      </div>
+      <div class="tune-row">
+        <label for="tune-spiral-bright">Độ sáng dải xoắn <output id="val-spiral-bright">1.20</output></label>
+        <input id="tune-spiral-bright" type="range" min="0.20" max="2.50" step="0.05" value="1.20">
+      </div>
+      <div class="tune-row">
+        <label for="tune-tree-bright">Độ sáng cây thông <output id="val-tree-bright">1.00</output></label>
+        <input id="tune-tree-bright" type="range" min="0.30" max="2.20" step="0.05" value="1.00">
+      </div>
+      <div class="tune-actions">
+        <button id="btn-tune-copy" class="tune-btn tune-btn-primary" type="button">📋 Copy thông số</button>
+        <button id="btn-tune-reset" class="tune-btn" type="button">↺ Mặc định</button>
+      </div>
+    </div>
+  </aside>
+
   <!-- Lời nhắn nổi khi chạm tất vớ / gợi ý ngôi sao -->
   <div id="whisper-toast" class="whisper-toast" role="status" aria-live="polite"></div>
 

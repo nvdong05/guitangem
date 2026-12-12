@@ -103,13 +103,37 @@
     letterBadge: document.getElementById("letter-badge"),
     letterTitle: document.getElementById("letter-title"),
     letterParagraphs: document.getElementById("letter-paragraphs"),
-    letterSignature: document.getElementById("letter-signature")
+    letterSignature: document.getElementById("letter-signature"),
+    tuneWrap: document.getElementById("tune-wrap"),
+    btnTuneToggle: document.getElementById("btn-tune-toggle"),
+    tunePanel: document.getElementById("tune-panel"),
+    tuneTreeDensity: document.getElementById("tune-tree-density"),
+    valTreeDensity: document.getElementById("val-tree-density"),
+    tuneSpiralDensity: document.getElementById("tune-spiral-density"),
+    valSpiralDensity: document.getElementById("val-spiral-density"),
+    tuneStarBright: document.getElementById("tune-star-bright"),
+    valStarBright: document.getElementById("val-star-bright"),
+    tuneSpiralBright: document.getElementById("tune-spiral-bright"),
+    valSpiralBright: document.getElementById("val-spiral-bright"),
+    tuneTreeBright: document.getElementById("tune-tree-bright"),
+    valTreeBright: document.getElementById("val-tree-bright"),
+    btnTuneCopy: document.getElementById("btn-tune-copy"),
+    btnTuneReset: document.getElementById("btn-tune-reset")
+  };
+
+  const DEFAULT_TUNE = {
+    treeDensity: 36000,
+    spiralDensity: 5500,
+    starBright: 0.75,
+    spiralBright: 1.2,
+    treeBright: 1.0
   };
 
   const state = {
     unlocked: false,
     enteredCode: "",
     openedGifts: new Set(),
+    openedOrder: [],
     hearts: {},
     activeGiftIndex: 0,
     letterUnlocked: false,
@@ -128,7 +152,8 @@
     flybyProgress: 0,
     starRippleTime: -10,
     hovered: null,
-    lastHoverCheck: 0
+    lastHoverCheck: 0,
+    tune: { ...DEFAULT_TUNE }
   };
 
   function applyStaticText() {
@@ -664,7 +689,10 @@
     uTime: { value: 0 },
     uMorph: { value: state.morphValue },
     uRippleTime: { value: -10.0 },
-    uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+    uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+    uTreeBright: { value: state.tune.treeBright },
+    uRibbonBright: { value: state.tune.spiralBright },
+    uStarBright: { value: state.tune.starBright }
   };
 
   /* ==========================================================================
@@ -969,24 +997,27 @@
   const treeGroup = new THREE.Group();
   scene.add(treeGroup);
 
+  let pineGeo = null;
+  let ribbonGeo = null;
+
   function treeRadiusAtY(y) {
-    const t = THREE.MathUtils.clamp((y - 0.95) / 6.75, 0, 1);
+    const t = THREE.MathUtils.clamp((y - 0.72) / 7.0, 0, 1);
     const tierWave = 1 + 0.08 * Math.sin(t * Math.PI * 12);
     return Math.max(0.08, 2.48 * Math.pow(1 - t, 0.88) * tierWave);
   }
 
   (() => {
     const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.14, 0.28, 1.35, 14),
+      new THREE.CylinderGeometry(0.14, 0.28, 0.95, 14),
       new THREE.MeshStandardMaterial({ color: 0x3b2216, roughness: 0.9 })
     );
-    trunk.position.y = 0.68;
+    trunk.position.y = 0.47;
     treeGroup.add(trunk);
   })();
 
-  // A. 36,000 Ultra-Dense Fractal Pine-Needle Particles (NormalBlending -> ZERO whiteout!)
+  // A. Up to 60,000 Ultra-Dense Fractal Pine-Needle Particles (Live Adjustable Density & Brightness)
   (() => {
-    const count = 36000;
+    const count = 60000;
     const targetPos = new Float32Array(count * 3);
     const chaosPos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
@@ -998,7 +1029,7 @@
     for (let i = 0; i < count; i++) {
       const wIdx = i % whorls;
       const wFrac = wIdx / (whorls - 1);
-      const whorlBaseY = 1.0 + wFrac * 6.52 + (Math.random() - 0.5) * 0.44;
+      const whorlBaseY = 0.78 + wFrac * 6.74 + (Math.random() - 0.5) * 0.44;
       const maxBranchLen = 2.48 * Math.pow(1 - wFrac * 0.92, 0.86);
       const branchesInWhorl = Math.max(5, Math.round(12 - wFrac * 6));
       const bIdx = Math.floor(Math.random() * branchesInWhorl);
@@ -1010,7 +1041,7 @@
       const r = u * maxBranchLen * (0.82 + Math.random() * 0.3);
       const droop = -Math.pow(u, 1.55) * (0.36 * (1 - wFrac * 0.65));
       const needleThick = (Math.random() - 0.5) * (0.26 * (1 - u * 0.45));
-      const y = THREE.MathUtils.clamp(whorlBaseY + droop + needleThick, 0.95, 7.72);
+      const y = THREE.MathUtils.clamp(whorlBaseY + droop + needleThick, 0.72, 7.72);
 
       targetPos[i * 3] = Math.cos(subAngle) * r;
       targetPos[i * 3 + 1] = y;
@@ -1042,19 +1073,21 @@
       col[i * 3 + 2] = c.b;
     }
 
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(targetPos, 3));
-    geo.setAttribute("aChaosPos", new THREE.BufferAttribute(chaosPos, 3));
-    geo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
-    geo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
-    geo.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
+    pineGeo = new THREE.BufferGeometry();
+    pineGeo.setAttribute("position", new THREE.BufferAttribute(targetPos, 3));
+    pineGeo.setAttribute("aChaosPos", new THREE.BufferAttribute(chaosPos, 3));
+    pineGeo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+    pineGeo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+    pineGeo.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
+    pineGeo.setDrawRange(0, state.tune.treeDensity);
 
     const mat = new THREE.ShaderMaterial({
       uniforms: {
         uTime: shaderUniforms.uTime,
         uMorph: shaderUniforms.uMorph,
         uRippleTime: shaderUniforms.uRippleTime,
-        uPixelRatio: shaderUniforms.uPixelRatio
+        uPixelRatio: shaderUniforms.uPixelRatio,
+        uTreeBright: shaderUniforms.uTreeBright
       },
       vertexShader: `
         uniform float uTime;
@@ -1094,13 +1127,14 @@
         }
       `,
       fragmentShader: `
+        uniform float uTreeBright;
         varying vec3 vColor;
         varying float vAlpha;
         void main() {
           float d = length(gl_PointCoord - 0.5) * 2.0;
           if (d > 1.0) discard;
           float a = exp(-d * d * 3.4) * vAlpha;
-          gl_FragColor = vec4(vColor, a);
+          gl_FragColor = vec4(vColor * uTreeBright, a);
         }
       `,
       transparent: true,
@@ -1108,7 +1142,7 @@
       blending: THREE.NormalBlending
     });
 
-    treeGroup.add(new THREE.Points(geo, mat));
+    treeGroup.add(new THREE.Points(pineGeo, mat));
   })();
 
   // B. 3,200 Delicate Twinkling Fairy-Light Pinpoints (Cozy & Non-Glaring)
@@ -1123,7 +1157,7 @@
 
     for (let i = 0; i < count; i++) {
       const f = Math.random();
-      const y = 1.05 + f * 6.5;
+      const y = 0.84 + f * 6.72;
       const r = treeRadiusAtY(y) * (0.72 + Math.random() * 0.32);
       const a = Math.random() * Math.PI * 2;
       targetPos[i * 3] = Math.cos(a) * r;
@@ -1160,7 +1194,8 @@
       uniforms: {
         uTime: shaderUniforms.uTime,
         uMorph: shaderUniforms.uMorph,
-        uPixelRatio: shaderUniforms.uPixelRatio
+        uPixelRatio: shaderUniforms.uPixelRatio,
+        uTreeBright: shaderUniforms.uTreeBright
       },
       vertexShader: `
         uniform float uTime;
@@ -1186,13 +1221,14 @@
         }
       `,
       fragmentShader: `
+        uniform float uTreeBright;
         varying vec3 vColor;
         varying float vAlpha;
         void main() {
           float d = length(gl_PointCoord - 0.5) * 2.0;
           if (d > 1.0) discard;
           float a = exp(-d * d * 7.2) * vAlpha;
-          gl_FragColor = vec4(vColor * 1.05, a);
+          gl_FragColor = vec4(vColor * 1.05 * uTreeBright, a);
         }
       `,
       transparent: true,
@@ -1202,9 +1238,9 @@
     treeGroup.add(new THREE.Points(geo, mat));
   })();
 
-  // C. Crystal-Clear Undulating Golden Stardust Wave Ribbon (5,500 Particles Climbing to Apex!)
+  // C. Crystal-Clear Undulating Golden Stardust Wave Ribbon (Up to 12,000 Particles)
   (() => {
-    const count = 5500;
+    const count = 12000;
     const phase = new Float32Array(count);
     const offset = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
@@ -1226,17 +1262,19 @@
       col[i * 3 + 2] = c.b;
     }
 
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
-    geo.setAttribute("aOffset", new THREE.BufferAttribute(offset, 3));
-    geo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+    ribbonGeo = new THREE.BufferGeometry();
+    ribbonGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    ribbonGeo.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
+    ribbonGeo.setAttribute("aOffset", new THREE.BufferAttribute(offset, 3));
+    ribbonGeo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+    ribbonGeo.setDrawRange(0, state.tune.spiralDensity);
 
     const mat = new THREE.ShaderMaterial({
       uniforms: {
         uTime: shaderUniforms.uTime,
         uMorph: shaderUniforms.uMorph,
-        uPixelRatio: shaderUniforms.uPixelRatio
+        uPixelRatio: shaderUniforms.uPixelRatio,
+        uRibbonBright: shaderUniforms.uRibbonBright
       },
       vertexShader: `
         uniform float uTime;
@@ -1251,7 +1289,7 @@
         void main() {
           float t = fract(aPhase + uTime * 0.03);
           float wave = sin(t * 32.0 - uTime * 2.5) * 0.08;
-          float y = 1.0 + t * 6.75 + wave + aOffset.y;
+          float y = 0.78 + t * 6.97 + wave + aOffset.y;
           float m = smoothstep(0.0, 1.0, uMorph);
           float baseR = mix(4.6, max(0.14, 2.48 * pow(1.0 - t, 0.88)) + 0.19, m) + aOffset.x;
           float angle = t * 32.67 + uTime * 0.25;
@@ -1264,6 +1302,7 @@
         }
       `,
       fragmentShader: `
+        uniform float uRibbonBright;
         varying vec3 vColor;
         varying float vAlpha;
         void main() {
@@ -1271,14 +1310,14 @@
           if (d > 1.0) discard;
           float core = exp(-d * d * 8.5);
           float halo = exp(-d * d * 2.4) * 0.4;
-          gl_FragColor = vec4(vColor * 1.35, (core + halo) * vAlpha);
+          gl_FragColor = vec4(vColor * 1.12 * uRibbonBright, (core + halo) * vAlpha);
         }
       `,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending
     });
-    treeGroup.add(new THREE.Points(geo, mat));
+    treeGroup.add(new THREE.Points(ribbonGeo, mat));
   })();
 
   /* ==========================================================================
@@ -1513,7 +1552,8 @@
       uniforms: {
         uTime: shaderUniforms.uTime,
         uUnlocked: { value: 0.0 },
-        uHover: { value: 0.0 }
+        uHover: { value: 0.0 },
+        uStarBright: shaderUniforms.uStarBright
       },
       vertexShader: `
         varying vec2 vUv;
@@ -1528,6 +1568,7 @@
         uniform float uTime;
         uniform float uUnlocked;
         uniform float uHover;
+        uniform float uStarBright;
         varying vec2 vUv;
         void main() {
           vec2 p = (vUv - 0.5) * 2.0;
@@ -1543,10 +1584,11 @@
           float softAura = exp(-d * d * 5.0) * 0.10;
 
           float shimmer = 0.88 + 0.12 * sin(uTime * 3.0);
-          float boost = 1.0 + uUnlocked * 0.3 + uHover * 0.45;
+          float starScale = uStarBright / 0.75;
+          float boost = (1.0 + uUnlocked * 0.3 + uHover * 0.45) * starScale;
           float intensity = (hSpike + vSpike + (d1 + d2) * 0.48 + core + softAura) * shimmer * boost;
           vec3 col = mix(vec3(0.95, 0.78, 0.38), vec3(1.0, 0.94, 0.82), clamp(core + hSpike + vSpike, 0.0, 1.0));
-          gl_FragColor = vec4(col * 0.88, clamp(intensity, 0.0, 0.92));
+          gl_FragColor = vec4(col * 0.88 * starScale, clamp(intensity, 0.0, 0.96));
         }
       `,
       transparent: true,
@@ -1754,17 +1796,18 @@
       });
     }
 
+    bowGroup.scale.setScalar(0.82);
     parent.add(bowGroup);
   }
 
   function buildDistinctGiftBoxes() {
     const placements = [
-      { angle: -0.92, radius: 3.15 },
-      { angle: -0.34, radius: 3.35 },
-      { angle: 0.34, radius: 3.35 },
-      { angle: 0.94, radius: 3.15 },
-      { angle: 2.25, radius: 3.2 },
-      { angle: -2.25, radius: 3.2 }
+      { angle: -0.98, radius: 2.15 },
+      { angle: -0.34, radius: 2.26 },
+      { angle: 0.34, radius: 2.26 },
+      { angle: 0.98, radius: 2.15 },
+      { angle: 2.2, radius: 2.05 },
+      { angle: -2.2, radius: 2.05 }
     ];
 
     CONFIG.gifts.forEach((gift, idx) => {
@@ -1804,104 +1847,104 @@
       let topY = 0.85;
 
       if (variant === "crimson-tower") {
-        const w = 0.78, h = 0.98, d = 0.78;
+        const w = 0.58, h = 0.78, d = 0.58;
         const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
         body.position.y = h / 2;
-        const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.01, 0.14), ribbonMat);
-        const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, h + 0.01, d + 0.02), ribbonMat);
+        const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.01, 0.11), ribbonMat);
+        const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.11, h + 0.01, d + 0.02), ribbonMat);
         r1.position.y = r2.position.y = h / 2;
         root.add(body, r1, r2);
 
-        const lid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.16, d + 0.08), boxMat);
-        const lr1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.17, 0.14), ribbonMat);
-        const lr2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.17, d + 0.1), ribbonMat);
-        lidGroup.position.y = h + 0.04;
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.13, d + 0.06), boxMat);
+        const lr1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.14, 0.11), ribbonMat);
+        const lr2 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, d + 0.08), ribbonMat);
+        lidGroup.position.y = h + 0.03;
         lidGroup.add(lid, lr1, lr2);
-        addSculptedBow(lidGroup, 0.09, ribbonMat, "classic");
-        topY = h + 0.25;
+        addSculptedBow(lidGroup, 0.075, ribbonMat, "classic");
+        topY = h + 0.21;
       } else if (variant === "emerald-round") {
-        const r = 0.48, h = 0.66;
+        const r = 0.36, h = 0.48;
         const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 28), boxMat);
         body.position.y = h / 2;
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.012, r + 0.012, 0.12, 28), ribbonMat);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.01, r + 0.01, 0.09, 28), ribbonMat);
         band.position.y = h * 0.5;
         root.add(body, band);
 
-        const lid = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.05, r + 0.05, 0.15, 28), boxMat);
-        const trim = new THREE.Mesh(new THREE.TorusGeometry(r + 0.05, 0.022, 8, 28), ribbonMat);
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.04, r + 0.04, 0.12, 28), boxMat);
+        const trim = new THREE.Mesh(new THREE.TorusGeometry(r + 0.04, 0.018, 8, 28), ribbonMat);
         trim.rotation.x = Math.PI / 2;
-        trim.position.y = -0.06;
-        lidGroup.position.y = h + 0.03;
+        trim.position.y = -0.05;
+        lidGroup.position.y = h + 0.025;
         lidGroup.add(lid, trim);
-        addSculptedBow(lidGroup, 0.08, ribbonMat, "rosette");
-        topY = h + 0.24;
+        addSculptedBow(lidGroup, 0.065, ribbonMat, "rosette");
+        topY = h + 0.19;
       } else if (variant === "gold-chest") {
-        const w = 1.06, h = 0.52, d = 0.76;
+        const w = 0.78, h = 0.4, d = 0.56;
         const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
         body.position.y = h / 2;
-        const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.01, 0.15), ribbonMat);
-        const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.15, h + 0.01, d + 0.02), ribbonMat);
+        const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.01, 0.11), ribbonMat);
+        const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.11, h + 0.01, d + 0.02), ribbonMat);
         r1.position.y = r2.position.y = h / 2;
         root.add(body, r1, r2);
 
-        const lid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.14, d + 0.08), boxMat);
-        const lr1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.15, 0.15), ribbonMat);
-        const lr2 = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, d + 0.1), ribbonMat);
-        lidGroup.position.y = h + 0.03;
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.11, d + 0.06), boxMat);
+        const lr1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.12, 0.11), ribbonMat);
+        const lr2 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, d + 0.08), ribbonMat);
+        lidGroup.position.y = h + 0.025;
         lidGroup.add(lid, lr1, lr2);
-        addSculptedBow(lidGroup, 0.08, ribbonMat, "classic");
-        topY = h + 0.22;
+        addSculptedBow(lidGroup, 0.065, ribbonMat, "classic");
+        topY = h + 0.18;
       } else if (variant === "rosegold-hex") {
-        const r = 0.5, h = 0.74;
+        const r = 0.36, h = 0.54;
         const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 6), boxMat);
         body.position.y = h / 2;
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.012, r + 0.012, 0.11, 6), ribbonMat);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.01, r + 0.01, 0.09, 6), ribbonMat);
         band.position.y = h * 0.5;
         root.add(body, band);
 
-        const lid = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.05, r + 0.05, 0.15, 6), boxMat);
-        lidGroup.position.y = h + 0.03;
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.04, r + 0.04, 0.12, 6), boxMat);
+        lidGroup.position.y = h + 0.025;
         lidGroup.add(lid);
-        addSculptedBow(lidGroup, 0.08, ribbonMat, "rosette");
-        topY = h + 0.24;
+        addSculptedBow(lidGroup, 0.065, ribbonMat, "rosette");
+        topY = h + 0.19;
       } else if (variant === "sapphire-star") {
-        const w = 0.82, h = 0.8, d = 0.82;
+        const w = 0.62, h = 0.6, d = 0.62;
         const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
         body.position.y = h / 2;
-        const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.01, 0.13), ribbonMat);
-        const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.13, h + 0.01, d + 0.02), ribbonMat);
+        const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.01, 0.1), ribbonMat);
+        const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, h + 0.01, d + 0.02), ribbonMat);
         r1.position.y = r2.position.y = h / 2;
         root.add(body, r1, r2);
 
-        const lid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.15, d + 0.08), boxMat);
-        const lr1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.16, 0.13), ribbonMat);
-        const lr2 = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.16, d + 0.1), ribbonMat);
-        lidGroup.position.y = h + 0.04;
-        lidGroup.add(lid, lr1, lr2);
-        addSculptedBow(lidGroup, 0.08, ribbonMat, "classic");
-        topY = h + 0.24;
-      } else {
-        const w = 0.92, h = 0.66, d = 0.8;
-        const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
-        body.position.y = h / 2;
-        const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.01, 0.14), ribbonMat);
-        const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, h + 0.01, d + 0.02), ribbonMat);
-        r1.position.y = r2.position.y = h / 2;
-        root.add(body, r1, r2);
-
-        const lid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.15, d + 0.08), boxMat);
-        const lr1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.16, 0.14), ribbonMat);
-        const lr2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, d + 0.1), ribbonMat);
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.12, d + 0.06), boxMat);
+        const lr1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.13, 0.1), ribbonMat);
+        const lr2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.13, d + 0.08), ribbonMat);
         lidGroup.position.y = h + 0.03;
         lidGroup.add(lid, lr1, lr2);
-        addSculptedBow(lidGroup, 0.08, ribbonMat, "holly");
-        topY = h + 0.24;
+        addSculptedBow(lidGroup, 0.065, ribbonMat, "classic");
+        topY = h + 0.19;
+      } else {
+        const w = 0.68, h = 0.5, d = 0.58;
+        const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
+        body.position.y = h / 2;
+        const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.01, 0.11), ribbonMat);
+        const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.11, h + 0.01, d + 0.02), ribbonMat);
+        r1.position.y = r2.position.y = h / 2;
+        root.add(body, r1, r2);
+
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.12, d + 0.06), boxMat);
+        const lr1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.13, 0.11), ribbonMat);
+        const lr2 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, d + 0.08), ribbonMat);
+        lidGroup.position.y = h + 0.025;
+        lidGroup.add(lid, lr1, lr2);
+        addSculptedBow(lidGroup, 0.065, ribbonMat, "holly");
+        topY = h + 0.19;
       }
 
       root.add(lidGroup);
 
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.54, 0.65, 28),
+        new THREE.RingGeometry(0.4, 0.48, 28),
         new THREE.MeshBasicMaterial({
           color: 0xffd77d,
           transparent: true,
@@ -1915,18 +1958,18 @@
       root.add(ring);
 
       const openedMarker = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.1, 0),
+        new THREE.OctahedronGeometry(0.085, 0),
         new THREE.MeshBasicMaterial({ color: 0xffe494 })
       );
-      openedMarker.position.y = topY + 0.34;
+      openedMarker.position.y = topY + 0.26;
       openedMarker.visible = false;
       root.add(openedMarker);
 
       const hit = new THREE.Mesh(
-        new THREE.BoxGeometry(1.25, 1.35, 1.25),
+        new THREE.BoxGeometry(0.95, 1.0, 0.95),
         new THREE.MeshBasicMaterial({ visible: false })
       );
-      hit.position.y = 0.65;
+      hit.position.y = 0.48;
       hit.userData = { type: "gift", index: idx };
       interactiveMeshes.push(hit);
       root.add(hit);
@@ -2140,6 +2183,12 @@
 
     setTimeout(() => {
       els.lockScreen.classList.add("unlocked");
+      if (els.tuneWrap) {
+        els.tuneWrap.classList.remove("hidden");
+        const collapseOnMobile = window.innerWidth <= 720;
+        els.tunePanel.classList.toggle("collapsed", collapseOnMobile);
+        els.btnTuneToggle.setAttribute("aria-expanded", String(!collapseOnMobile));
+      }
     }, 260);
   }
 
@@ -2217,6 +2266,53 @@
     els.photoDock.appendChild(btn);
   }
 
+  function formatDensity(val) {
+    return Number(val).toLocaleString("vi-VN");
+  }
+
+  function syncTuneUI() {
+    if (els.tuneTreeDensity) {
+      els.tuneTreeDensity.value = String(state.tune.treeDensity);
+      els.valTreeDensity.textContent = formatDensity(state.tune.treeDensity);
+    }
+    if (els.tuneSpiralDensity) {
+      els.tuneSpiralDensity.value = String(state.tune.spiralDensity);
+      els.valSpiralDensity.textContent = formatDensity(state.tune.spiralDensity);
+    }
+    if (els.tuneStarBright) {
+      els.tuneStarBright.value = state.tune.starBright.toFixed(2);
+      els.valStarBright.textContent = state.tune.starBright.toFixed(2);
+    }
+    if (els.tuneSpiralBright) {
+      els.tuneSpiralBright.value = state.tune.spiralBright.toFixed(2);
+      els.valSpiralBright.textContent = state.tune.spiralBright.toFixed(2);
+    }
+    if (els.tuneTreeBright) {
+      els.tuneTreeBright.value = state.tune.treeBright.toFixed(2);
+      els.valTreeBright.textContent = state.tune.treeBright.toFixed(2);
+    }
+
+    if (pineGeo) pineGeo.setDrawRange(0, state.tune.treeDensity);
+    if (ribbonGeo) ribbonGeo.setDrawRange(0, state.tune.spiralDensity);
+    shaderUniforms.uTreeBright.value = state.tune.treeBright;
+    shaderUniforms.uRibbonBright.value = state.tune.spiralBright;
+    shaderUniforms.uStarBright.value = state.tune.starBright;
+  }
+
+  function updateGiftNavButtons() {
+    const canCycle = state.openedOrder.length > 1;
+    els.btnPrevGift.disabled = !canCycle;
+    els.btnNextGift.disabled = !canCycle;
+  }
+
+  function navigateOpenedGift(delta) {
+    if (state.openedOrder.length <= 1) return;
+    const pos = state.openedOrder.indexOf(state.activeGiftIndex);
+    const basePos = pos === -1 ? 0 : pos;
+    const nextPos = (basePos + delta + state.openedOrder.length) % state.openedOrder.length;
+    openGiftModal(state.openedOrder[nextPos]);
+  }
+
   function openGiftModal(idx) {
     const gift = CONFIG.gifts[idx];
     if (!gift) return;
@@ -2224,10 +2320,14 @@
     state.hovered = null;
     els.sceneCanvas.style.cursor = "grab";
 
-    state.openedGifts.add(gift.id);
+    if (!state.openedGifts.has(gift.id)) {
+      state.openedGifts.add(gift.id);
+      state.openedOrder.push(idx);
+    }
     const entry = giftEntries[idx];
     if (entry) entry.openedMarker.visible = true;
     pinPhotoToCorner(gift, idx);
+    updateGiftNavButtons();
 
     els.giftTag.textContent = gift.tag || `Món quà #${idx + 1}`;
     els.giftDate.textContent = gift.date || "";
@@ -2419,14 +2519,71 @@
       el.addEventListener("click", () => closeModal(els.letterModal));
     });
 
-    els.btnPrevGift.addEventListener("click", () => {
-      const prev = (state.activeGiftIndex - 1 + CONFIG.gifts.length) % CONFIG.gifts.length;
-      openGiftModal(prev);
-    });
-    els.btnNextGift.addEventListener("click", () => {
-      const next = (state.activeGiftIndex + 1) % CONFIG.gifts.length;
-      openGiftModal(next);
-    });
+    els.btnPrevGift.addEventListener("click", () => navigateOpenedGift(-1));
+    els.btnNextGift.addEventListener("click", () => navigateOpenedGift(1));
+
+    if (els.btnTuneToggle) {
+      els.btnTuneToggle.addEventListener("click", () => {
+        const collapsed = els.tunePanel.classList.toggle("collapsed");
+        els.btnTuneToggle.setAttribute("aria-expanded", String(!collapsed));
+      });
+    }
+    if (els.tuneTreeDensity) {
+      els.tuneTreeDensity.addEventListener("input", (e) => {
+        state.tune.treeDensity = Number(e.target.value);
+        syncTuneUI();
+      });
+    }
+    if (els.tuneSpiralDensity) {
+      els.tuneSpiralDensity.addEventListener("input", (e) => {
+        state.tune.spiralDensity = Number(e.target.value);
+        syncTuneUI();
+      });
+    }
+    if (els.tuneStarBright) {
+      els.tuneStarBright.addEventListener("input", (e) => {
+        state.tune.starBright = Number(e.target.value);
+        syncTuneUI();
+      });
+    }
+    if (els.tuneSpiralBright) {
+      els.tuneSpiralBright.addEventListener("input", (e) => {
+        state.tune.spiralBright = Number(e.target.value);
+        syncTuneUI();
+      });
+    }
+    if (els.tuneTreeBright) {
+      els.tuneTreeBright.addEventListener("input", (e) => {
+        state.tune.treeBright = Number(e.target.value);
+        syncTuneUI();
+      });
+    }
+    if (els.btnTuneReset) {
+      els.btnTuneReset.addEventListener("click", () => {
+        Object.assign(state.tune, DEFAULT_TUNE);
+        syncTuneUI();
+        showToast("↺ Đã đưa 5 thông số về mặc định", 2400);
+      });
+    }
+    if (els.btnTuneCopy) {
+      els.btnTuneCopy.addEventListener("click", () => {
+        const summary = [
+          `Mật độ cây thông: ${state.tune.treeDensity}`,
+          `Mật độ dải xoắn vàng: ${state.tune.spiralDensity}`,
+          `Độ sáng ngôi sao: ${state.tune.starBright.toFixed(2)}`,
+          `Độ sáng dải xoắn: ${state.tune.spiralBright.toFixed(2)}`,
+          `Độ sáng cây thông: ${state.tune.treeBright.toFixed(2)}`
+        ].join(" | ");
+        const doneCopy = () => showToast("📋 Đã copy thông số! Dán lại vào chat để chốt nhé ♥", 3600);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summary).then(doneCopy).catch(() => {
+            showToast(summary, 5200);
+          });
+        } else {
+          showToast(summary, 5200);
+        }
+      });
+    }
 
     els.btnHeart.addEventListener("click", () => {
       const gift = CONFIG.gifts[state.activeGiftIndex];
@@ -2585,9 +2742,10 @@
 
     // Star Topper Hover Glow & Rotation
     const starHover = state.hovered && state.hovered.type === "star" ? 1 : 0;
+    const starScale = state.tune.starBright / 0.75;
     starCoreGroup.rotation.y = t * 0.6;
     if (starMat) {
-      const targetStarEm = (state.letterUnlocked ? 0.65 : 0.48) + starHover * 0.62 + Math.sin(t * 2.5) * 0.08;
+      const targetStarEm = ((state.letterUnlocked ? 0.65 : 0.48) + starHover * 0.62 + Math.sin(t * 2.5) * 0.08) * starScale;
       starMat.emissiveIntensity = THREE.MathUtils.lerp(starMat.emissiveIntensity, targetStarEm, lerpAmt);
     }
     if (crossFlareMat) {
@@ -2595,7 +2753,7 @@
     }
     const targetStarScale = starHover ? 1.14 : 1.0;
     starCoreGroup.scale.setScalar(THREE.MathUtils.lerp(starCoreGroup.scale.x, targetStarScale, lerpAmt));
-    starPointLight.intensity = (state.letterUnlocked ? 2.0 : 1.5) + starHover * 0.9 + Math.sin(t * 2.5) * 0.25;
+    starPointLight.intensity = ((state.letterUnlocked ? 2.0 : 1.5) + starHover * 0.9 + Math.sin(t * 2.5) * 0.25) * starScale;
 
     // 16 Baubles Hover Glow & Click Bounce
     baubleItems.forEach((ba, idx) => {
@@ -2731,6 +2889,7 @@
   }
 
   applyStaticText();
+  syncTuneUI();
   bindEvents();
   resizeAll();
   requestAnimationFrame(animate);
