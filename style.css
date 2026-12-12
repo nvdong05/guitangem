@@ -94,18 +94,6 @@ body {
   text-shadow: 0 0 14px rgba(255, 208, 128, 0.45);
 }
 
-.gesture-hint {
-  margin: 4px 0 0;
-  font-size: clamp(0.72rem, 1.5vw, 0.84rem);
-  color: rgba(255, 240, 218, 0.72);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-  transition: opacity 1s ease;
-}
-
-.gesture-hint.faded {
-  opacity: 0.42;
-}
-
 .secret-trigger {
   pointer-events: auto;
   margin-top: 8px;
@@ -623,8 +611,7 @@ body {
 }
 
 .nav-btn,
-.wax-heart-btn,
-.firework-btn {
+.wax-heart-btn {
   min-height: 40px;
   padding: 8px 14px;
   border-radius: 999px;
@@ -768,18 +755,11 @@ body {
 }
 
 .letter-signature {
-  margin: 0 0 18px;
+  margin: 0 0 4px;
   text-align: right;
   font-family: "Dancing Script", cursive;
   font-size: 1.6rem;
   color: #ffd58c;
-}
-
-.firework-btn {
-  padding: 10px 22px;
-  background: linear-gradient(125deg, rgba(255, 198, 95, 0.3), rgba(235, 98, 138, 0.3));
-  border-color: rgba(255, 218, 132, 0.72);
-  font-weight: 600;
 }
 
 /* ---------- Mobile Responsive (iPhone Safari) ---------- */
