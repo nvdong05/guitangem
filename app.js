@@ -22,7 +22,7 @@
     lockTitle: "Mùa Đông Của Riêng Hai Ta",
     lockSubtitle: "Nhập mật mã kỷ niệm gồm 8 chữ số để thắp sáng cây thông & bật nhạc",
     lockHint: "Gợi ý nhỏ: ngày đặc biệt của chúng mình ♥",
-    pageTitle: "Đêm Đông Ánh Sao 3D — Gửi Người Thương",
+    pageTitle: "Đêm Đông Ánh Sao - gửi bé Nhung của anh",
     headline: "Merry Christmas",
     recipient: "Gửi người thương của anh",
     customMusic: "",

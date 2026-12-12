@@ -21,7 +21,7 @@ window.NOEL_CONFIG = {
   lockSubtitle: "Nhập mật mã kỷ niệm gồm 8 chữ số để thắp sáng cây thông & bật nhạc",
   lockHint: "Gợi ý nhỏ: ngày đặc biệt của anh và Nhung ♥",
 
-  pageTitle: "Đêm Đông Ánh Sao 3D — Gửi Nhung ♥",
+  pageTitle: "Đêm Đông Ánh Sao - gửi bé Nhung của anh",
   headline: "Merry Christmas",
   recipient: "Gửi Nhung — người thương của anh ♥",
 
